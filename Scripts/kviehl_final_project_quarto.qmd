@@ -1,0 +1,1315 @@
+---
+title: "Final Project - eDNA Workflow"
+author: "Kat Viehl"
+format:
+  html:
+    toc: true
+    toc-depth: 6
+    code-fold: true
+    code-summary: "**Show code**"
+    theme:
+      light: united
+execute:
+  warning: false
+  message: false
+page-layout: full
+---
+
+------------------------------------------------------------------------
+
+**Created on:** 2026-12-01
+
+**Updated on:** 2026-12-07
+
+------------------------------------------------------------------------
+
+### The Question:
+
+I have data containing environmental DNA species detections from the Ottawa Islands in Canada (collected by National Geographic Society's Pristine Seas Initiative). I would like to take two .tsv files and a metadata .csv sheet, clean and combine the data, then use plots and maps to better visualize and understand the data.
+
+In this case, the question is: 
+
+What native marine mammals found in the Ottawa Islands, Canada, and where?
+
+------------------------------------------------------------------------
+
+### Summary of Scripts and Functions:
+
+This quarto script will accept .csv files containing environmental DNA data for quick cleaning and analysis, automatically making a few figures to better view the data.
+
+It will do the following things in order:
+
+- **Script 1.** Accepts a .csv file input of BLAST-ed eDNA and a metadata sheet in a specific format and checks for data issues.
+
+- **Function 1.** A cleaning function that subtracts negatives from real data, then removes any rows that are zeroed out.
+
+- **Function 2.** A rarification function that evens out the reads. **[only half finished]**
+
+- **Function 3.** A function that creates a map based on lat/long data showing where sampling sites are located
+
+- **Function 4.** Generates species relative abundance graphs of key groups
+
+------------------------------------------------------------------------
+
+### Load Libraries
+
+```{r}
+
+library(tidyverse)
+library(here)
+library(janitor)
+library(ggthemes)
+library(tigris)
+library(canadianmaps)
+library(sf)
+library(maptiles)
+library(tidyterra)
+library(vegan)
+library(kableExtra)
+
+```
+
+------------------------------------------------------------------------
+
+### Define Parameters:
+
+```{r}
+
+########## Important Notes: The BLAST data must be in .tsv format!!! (NOT .csv!!!!)
+#                           The metadata file must be in .csv format!!!!!!
+
+#                Also! Make sure that the BLAST data and metadata files are 
+#                      in the "Data" folder.
+
+
+
+
+# Here, identify a string of characters that is common throughout all sample 
+# column names (for example, CAN is the site code, present in all sample column 
+# names):
+namestring <- "CAN"
+
+# Here, identify a string of characters that is common throughout all negative 
+# control column names.
+negstring <- "neg"
+
+# Here, identify a string of characters that is common throughout all positive
+# control column names.
+posstring <- "pos"
+
+# Here, provide the string indicating the markers you will be analyzing. Currently,
+# this script can only handle up to two:
+
+marker1 <- "COI"
+
+marker2 <- "Riaz"
+
+
+
+```
+
+------------------------------------------------------------------------
+
+### Importing files and catching formatting errors overview:
+
+This function will accept one .csv files:
+
+- **eDNA Metadata File** (from field collection data)
+
+This function will currently accept 2 .tsv files:
+
+- **eDNA Data File (BLAST Results) from rainbow_bridge**
+
+At a minimum, the **eDNA Data File** must have these columns in this order (from left to right). We will pull these in the next section:
+
+- zotu
+
+- domain
+
+- kingdom
+
+- phylum
+
+- class
+
+- order
+
+- family
+
+- genus
+
+- species
+
+- \[name of sample 1\]
+
+- \[name of sample 2\]
+
+- \[name of sample 3, so on and so forth until all samples are pulled\]
+
+------------------------------------------------------------------------
+
+### Script 1: Read in Data
+
+As our bioinformatics pipeline generates .tsv files as its eDNA output, I will import the example data below with read_tsv(), and then make sure all the correct file information is available.
+
+```{r}
+
+
+# identify the data path
+eDNA_datapath <- here("Data")
+
+# pull in all .tsv files from that path to a single dataframe
+eDNA_dataframes <- dir(path = eDNA_datapath, pattern = ".tsv", full.names = TRUE) |> 
+  map_dfr(read_tsv)
+
+
+# pull the required columns 
+
+# start by listing the required columns
+required_cols <- c("zotu",
+                   "domain",
+                   "kingdom",
+                   "phylum",
+                   "class",
+                   "order",
+                   "family",
+                   "genus",
+                   "species")
+
+# for every required column name
+for (i in seq_along(required_cols)) {
+  
+  # check to see if each of the required columns are present in the dataframe
+  if(required_cols[i] %in% colnames(eDNA_dataframes)) {
+    
+    # if they are present, select the required columns and all the sample columns
+    eDNA_dataframes |> 
+    select(zotu,
+           domain,
+           kingdom,
+           phylum,
+           class,
+           order,
+           family,
+           genus,
+           species,
+           contains(namestring)) -> required_eDNA_subset
+    
+    print(paste("The following column was successfully imported: [", required_cols[i], "]"))
+    
+  } else {
+      
+      # if they are not present, print the following error
+    print(paste("ERROR: Column not present or spelled incorrectly: [", required_cols[i], "] - correct the error and rerun the import chunk."))
+    
+    break  # stops the for loop when issue encountered
+    
+  }
+
+}
+```
+
+------------------------------------------------------------------------
+
+------------------------------------------------------------------------
+
+### Quick Intermission 1: Cleaning this example dataset
+
+(not applicable to other datasets)
+
+------------------------------------------------------------------------
+
+Some quick data cleaning for this **specific dataset** (Canada eDNA) to make it compatible with the script:
+
+###### Part 1. Re-label negative/positive controls to share the same string:
+
+```{r}
+
+# replace fn (field negative) with Fneg, and en (extraction negative) with Eneg, 
+# so they both contain "neg", our string that is our negative control indicator
+
+colnames(required_eDNA_subset) <- str_replace(colnames(required_eDNA_subset), "fn", "Fneg")
+
+colnames(required_eDNA_subset) <- str_replace(colnames(required_eDNA_subset), "en", "Eneg")
+
+## check to see that it worked:
+#colnames(required_eDNA_subset)
+## commented out as the output is insanely long
+
+
+# fix the egregious transformation that happened to "genus"
+colnames(required_eDNA_subset) <- str_replace(colnames(required_eDNA_subset), "gEnegus", "genus")
+
+```
+
+A couple more cleaning steps for this specific dataset:
+
+- remove the one sample that was accidentally combined in the lab work process: (CAN_2022_edna_045_10m_r3\_\_046_00m_r1_Riaz)
+
+- combine samples that were re-sequenced. Each of these contain "\_reseq" at the end of them, and are always following another sample that has the exact same base ID. (all of the matching regions are 28 or 29 characters long)
+
+###### Part 2. Remove lab work mistake:
+
+```{r}
+
+# remove the combined sample (lab work error) that we will not be able to use:
+required_eDNA_subset |> 
+  select(!CAN_2022_edna_045_10m_r3__046_00m_r1_Riaz) -> required_eDNA_subset
+
+```
+
+###### Part 3.Combine re-sequenced samples:
+
+```{r}
+
+# There is one re-sequenced version of the sample above (045_10m_r3).
+# For some reason I couldn't get the rename() function to work here, so I'm 
+# just using mutate() instead:
+required_eDNA_subset |> 
+  mutate(CAN_2022_edna_045_10m_r3_Riaz = CAN_2022_edna_045_10m_r3_Riaz_reseq) |>
+  relocate(CAN_2022_edna_045_10m_r3_Riaz, .after = CAN_2022_edna_045_10m_r3_Riaz_reseq) |> 
+  mutate(CAN_2022_edna_046_00m_r1_Riaz = CAN_2022_edna_046_00m_r1_Riaz_reseq) |> 
+  relocate(CAN_2022_edna_046_00m_r1_Riaz, .after = CAN_2022_edna_046_00m_r1_Riaz_reseq)-> required_eDNA_subset
+
+# and then remove the _reseq columns:
+required_eDNA_subset |> 
+  select(!CAN_2022_edna_045_10m_r3_Riaz_reseq) -> required_eDNA_subset
+required_eDNA_subset |> 
+  select(!CAN_2022_edna_046_00m_r1_Riaz_reseq) -> required_eDNA_subset
+
+
+
+# pull all the column names to a new variable
+names_of_cols <- colnames(required_eDNA_subset)
+
+
+# Pre-allocate space for the loop: (I'm pretty sure I did this in a not-so-great way)
+reseq_combine <- tibble(first_match = rep(NA, length(names_of_cols)),
+                        second_match = rep(NA, length(names_of_cols)))
+
+
+# for every name of the column
+for (i in seq_along(names_of_cols)) {
+  
+  # if the first 28 characters match the one next to it
+  # added isTRUE() to eliminate the error that appears when i+1 runs
+  # off the length of the list and throws an NA. it will make it FALSE
+  if(isTRUE(str_sub(names_of_cols[i], end = 28) == str_sub(names_of_cols[i+1], end = 28))) {
+    
+    ## print the names of those columns that match (commented out as it is a long output)
+    #print(paste(names_of_cols[i], "and", names_of_cols[i+1], "match"))
+    
+    # add the names of the columns to the dataframe made above
+    # I donʻt know how to do this in a way that doesnʻt make a bunch of NAʻs
+    reseq_combine$first_match[i] <- names_of_cols[i]
+    reseq_combine$second_match[i] <- names_of_cols[i+1]
+    
+  } else {
+    
+    ## otherwise print if they don't match!
+    #print(paste(names_of_cols[i], "and", names_of_cols[i+1], "do NOT match"))
+    
+    ## commenting this out as it makes a very long output
+    
+  }
+  
+}
+```
+
+Remove all those NAs that reseq_combine now has:
+
+```{r}
+
+# remove rows with NA's from the reseq name list
+reseq_combine_clean <- na.omit(reseq_combine)
+
+# make sure I didn't miss any, first list all the column names in the original 
+# dataframe that end in "_reseq"
+check_test <- str_subset(colnames(required_eDNA_subset), "_reseq")
+
+# compare that to the "second_match" column in reseq_combine_clean,
+# since the "_reseq"-labeled samples always follow the original sample 
+# (so "_reseq"'s are always the second match)
+setdiff(check_test, reseq_combine_clean$second_match)
+
+```
+
+Alright! character(0) means that all the resequenced samples are accounted for.
+
+------------------------------------------------------------------------
+
+###### Part 4. Add each of those columns together in the original dataframe:
+
+```{r}
+
+# first, let's pull the column names of interest to make sure the for loop 
+# works after running it:
+unmerged_colnames <- sort(c(reseq_combine_clean$first_match, reseq_combine_clean$second_match))
+
+# pull those columns to check after the for loop
+unmerged_data <- required_eDNA_subset |> 
+  select(all_of(unmerged_colnames))
+  
+
+
+# for every column name in the "first_match" column of the reseq_combine_clean dataframe
+for (i in seq_along(reseq_combine_clean$first_match)) {
+  
+  
+  first_col <- reseq_combine_clean$first_match[i]
+  second_col <- reseq_combine_clean$second_match[i]
+  
+  # go into the original sample spreadsheet
+  required_eDNA_subset |> 
+    
+    # add the two columns together with the same name as the first and overwrite the sheet.
+    # god this took forever to figure out the bang bang/walrus operator issue - link to what helped the most: https://stackoverflow.com/questions/61295654/dplyr-non-standard-evaluation-and-walrus-operator-and-curly-curly
+    mutate(!!first_col := .data[[first_col]] + .data[[second_col]]) -> required_eDNA_subset
+  
+  # remove the _reseq columns!
+  required_eDNA_subset |> 
+    select(!reseq_combine_clean$second_match[i]) -> required_eDNA_subset
+  
+}
+
+
+## check if it worked:
+#colnames(required_eDNA_subset)
+## yep! commented out now to avoid a huge list of names.
+
+# check if the merged column contents are correct:
+merged_data <- required_eDNA_subset |> 
+  select(all_of(reseq_combine_clean$first_match))
+
+# I checked these manually by looking through the files using the R data tabs, 
+# but basically check out the first two columns of the unmerged data, and add 
+# them together. That matches exactly with the first column of the merged data, 
+# so all looks correct.
+
+
+```
+
+First, let's see what the unmerged data looks like:
+
+```{r}
+
+# head unmerged
+head(unmerged_data)
+
+```
+
+Then, the merged data:
+
+```{r}
+
+
+# head merged
+head(merged_data)
+
+
+```
+
+Looks like the first column of the merged data is the same as the first two columns of the unmerged data added together, which is exactly what I'm looking for. I also checked these datasets more closely in an R data view tab, and in .csv form.
+
+------------------------------------------------------------------------
+
+**Intermission Over**
+
+------------------------------------------------------------------------
+
+### Function 1: Zeroing Negative Controls
+
+In this function, I will take the dataset as an input and subtract all negative controls from all other samples.
+
+```{r}
+
+# set up the function with the following variables:
+
+#    data = the dataframe you would like to subtract negatives from.
+
+#    negstring = A string that is present in all of the negative controls.
+
+#    posstring = A string that is present in all of the positive controls.
+
+clean_eDNA <- function(data, negstring, posstring) {
+  
+  
+  # pull the names of all columns containing the negstring:
+  neg_ctrls <- str_subset(colnames(data), negstring)
+  
+  # pull the names of all columns containing the posstring:
+  pos_ctrls <- str_subset(colnames(data), posstring)
+  
+  # combination of both negative and positive control columnnames:
+  neg_pos_ctrls <- sort(c(neg_ctrls, pos_ctrls))
+  
+  data |> 
+    #remove everything that does not have a domain
+    filter(domain != "" | domain != "dropped") -> noblank_data
+    
+  noblank_data |> 
+    #pull the names of the sample columns (beginning at column 10)
+    select(10:last_col()) |> 
+    colnames() -> sample_cols
+  
+  # Add a new row called neg_totals that is the sum of every negative column specified
+  noblank_data |> 
+    mutate(neg_pos_totals = rowSums(noblank_data[, neg_pos_ctrls], na.rm = TRUE)) |> 
+
+  # Edit all sample columns to subtract this new negative sum column
+    mutate(across(all_of(sample_cols), ~ .x - neg_pos_totals)) |> 
+
+  # change all negative numbers across all of the sample columns to zeros
+    mutate(across(all_of(sample_cols), ~ ifelse(.x < 0, 0, .x))) |> 
+  
+  # remove the neg_totals row
+    select(1:(last_col()-1)) -> clean_need_sum
+  
+  # add sum column of all sample columns
+  clean_need_sum |> 
+    mutate(sample_sums = rowSums(clean_need_sum[, sample_cols], na.rm = TRUE)) |> 
+  
+  # remove any rows that have a zero sum after subtracting negative controls
+    filter(sample_sums != 0) |> 
+    
+  # remove the sample_sums row
+    select(1:(last_col()-1)) |> 
+  
+  # remove all negative control columns 
+    select(-all_of(neg_pos_ctrls)) -> cleaned_eDNA
+  
+  return(cleaned_eDNA)
+}
+```
+
+###### Part 1. Alright, letʻs see how it works with this dataset:
+
+```{r}
+
+# using the new function! The negstring and posstring variables are defined all the way 
+# at the top of this document in "Define Parameters".
+clean_eDNA(data = required_eDNA_subset, 
+           negstring = negstring, 
+           posstring = posstring) -> eDNA_subset_clean
+
+## check to see if all the negatives/positives are gone:
+#colnames(eDNA_subset_clean)
+#
+## yay it seems like it worked!! commenting out the colnames() above as the output is very long.
+
+```
+
+###### Part 2. Verify that the cleaning function worked as expected:
+
+In order for this to work, part of the eDNA_clean function needs to be commented out, or else the sums will not match up. Make sure to comment out line 455 and 465 if using this section of code.
+
+```{r}
+################################### Note!
+
+# Note: in order to work the script below, you must comment out (via a #) line 
+# 455 and line 465, then re-run the script. These two lines of code zero out ----
+# negative numbers and remove data, effectively breaking this checking code.
+
+#################################### Note!
+
+
+# the first 6 rows of the unclean COI dataset
+required_eDNA_subset |> 
+  slice_head(n = 6) |> 
+  select(1:9, contains("COI")) -> COI_subset_check_unclean
+
+# the first 6 rows of the cleaned COI dataset
+eDNA_subset_clean |> 
+  slice_head(n = 6) |> 
+  select(1:9, contains("COI")) -> COI_subset_check_clean
+
+# the first 6 rows of the negative controls for COI
+required_eDNA_subset |> 
+  slice_head(n = 6) |> 
+  select(1:9, contains("COI") & (contains("neg") | contains("pos"))) -> COI_subset_check_neg
+
+# the last 6 rows of the unclean Riaz dataset: (Riaz is all at the bottom so slice_tail())
+required_eDNA_subset |> 
+  slice_tail(n = 6) |> 
+  select(1:9, contains("Riaz")) -> Riaz_subset_check_unclean
+
+# the last 6 rows of the clean Riaz dataset:
+eDNA_subset_clean |> 
+  slice_tail(n = 6) |> 
+  select(1:9, contains("Riaz")) -> Riaz_subset_check_clean
+
+# the last 6 rows of the negatives.
+required_eDNA_subset |> 
+  slice_tail(n = 6) |> 
+  select(1:9, contains("Riaz") & (contains("neg") | contains("pos"))) -> Riaz_subset_check_neg
+
+# Ok! So what I will do here is (for each marker):
+
+# 1. Sum the negative control read columns across into a totals column
+#       COI_subset_check_neg$nc_totals
+
+# 2. Sum the uncleaned sample reads (no controls) into a totals column
+#       COI_subset_check_unclean$sample_totals
+
+# 3. Sum the cleaned sample reads into a totals column
+#       COI_subset_check_clean$sample_totals_clean
+
+# 4. Subtract the total negative controls reads column (1)(times the number of 
+# samples, for COI that is 239; "COI_subset_check_clean$sample_count") from 
+# the uncleaned sample reads totals column (2) and see if it 
+# matches the cleaned sample reads totals column (3).
+
+########################## COI First:
+
+
+# sum the negative control read columns into a totals column:
+COI_subset_check_neg |> 
+  mutate(nc_totals = 
+           rowSums(pick((contains(negstring) | contains(posstring)) 
+                        & contains("COI")), na.rm = TRUE)) -> COI_subset_check_neg
+
+COI_subset_check_unclean |> 
+  mutate(sample_totals =
+           rowSums(pick(contains("COI") & !contains(c(negstring, posstring))), na.rm = TRUE)) -> COI_subset_check_unclean
+
+COI_subset_check_clean |> 
+  mutate(sample_totals_clean =
+           rowSums(pick(contains("COI")), na.rm = TRUE)) -> COI_subset_check_clean
+  
+# add a column with the number of samples per cell.
+COI_subset_check_clean |> 
+  mutate(sample_count = ncol(pick(contains("COI")))) -> COI_subset_check_clean 
+
+# alright, time to check.
+
+COI_subset_check_clean |> 
+  
+  # Add a row to the clean dataset that caluclates
+  mutate(checking_clean_totals = 
+           
+           # Total read counts across all samples, minus
+           COI_subset_check_unclean$sample_totals -
+           
+           # negative control read count totals times the number of samples
+           (COI_subset_check_neg$nc_totals*COI_subset_check_clean$sample_count)) -> verifyCOI
+
+# If negative control subtraction worked correctly, the following two columns 
+# should contain the same numbers:
+verifyCOI |> 
+  select(sample_totals_clean, checking_clean_totals) -> check_verifyCOI
+
+################## Commented out:
+
+### In order for this to work, you have to comment out lines 455 & 465.
+##check_verifyCOI
+
+################ Must follow instructions above or else it will not work!
+
+
+
+########################## Riaz second!:
+
+# sum the negative control read columns into a totals column:
+Riaz_subset_check_neg |> 
+  mutate(nc_totals = 
+           rowSums(pick((contains(negstring) | contains(posstring)) 
+                        & contains("Riaz")), na.rm = TRUE)) -> Riaz_subset_check_neg
+
+Riaz_subset_check_unclean |> 
+  mutate(sample_totals =
+           rowSums(pick(contains("Riaz") & !contains(c(negstring, posstring))), na.rm = TRUE)) -> Riaz_subset_check_unclean
+
+Riaz_subset_check_clean |> 
+  mutate(sample_totals_clean =
+           rowSums(pick(contains("Riaz")), na.rm = TRUE)) -> Riaz_subset_check_clean
+  
+  # add a column with the number of samples per cell.
+Riaz_subset_check_clean |> 
+  mutate(sample_count = ncol(pick(contains("Riaz")))) -> Riaz_subset_check_clean
+
+# alright, time to check.
+
+Riaz_subset_check_clean |> 
+  
+  # Add a row to the clean dataset that caluclates
+  mutate(checking_clean_totals = 
+           
+           # Total read counts across all samples, minus
+           Riaz_subset_check_unclean$sample_totals -
+           
+           # negative control read count totals times the number of samples
+           (Riaz_subset_check_neg$nc_totals*Riaz_subset_check_clean$sample_count)) -> verifyRiaz
+
+# If negative control subtraction worked correctly, the following two columns 
+# should contain the same numbers:
+verifyRiaz |> 
+  select(sample_totals_clean, checking_clean_totals) -> check_verifyRiaz
+
+################## Commented out:
+
+### In order for this to work, you have to comment out lines 455 & 465.
+##check_verifyRiaz
+
+################# Must comment out other lines or else this will not work!
+
+
+####################### This didn't work, but keeping it just in case I need it later:
+#
+## first, use janitor's adorn_totals to add a column sums row to the original dataset:
+#required_eDNA_subset |> 
+#  
+#  # add a totals row at the bottom
+#  adorn_totals(where = "row") |> 
+#  
+#  # isolate only the totals row to a separate dataframe
+#  slice_tail(n = 1) -> pre_clean_eDNA_totals
+#
+## then, use the same process on the cleaned dataset:
+#eDNA_subset_clean |> 
+#  adorn_totals(where = "row") |> 
+#  slice_tail(n = 1) -> post_clean_eDNA_totals
+#
+## join the two totals rows into a new table:
+#check_table <- full_join(pre_clean_eDNA_totals, post_clean_eDNA_totals)
+#
+#
+## I will need the number of rows of each COI and Riaz sample:
+#Riaz_count <- check_table |> 
+#  select(contains("Riaz") & !contains(c("neg","pos"))) |> 
+#  ncol()
+#
+#COI_count <- check_table |> 
+#  select(contains("COI") & !contains(c("neg","pos"))) |> 
+#  ncol()
+#
+#neg_pos_count <- check_table |> 
+#  select(contains(c("neg","pos"))) |> 
+#  ncol()
+#
+## make sure that these two match:
+#
+## number of sample columns:
+#check_table |> 
+#  select(contains(namestring)) |> 
+#  ncol()
+## gives 510
+#
+#check_colnumber <- Riaz_count + COI_count + neg_pos_count
+## also gives 510, great!
+#
+## Ok, so I'd like to add together specific groups:
+#
+#check_table |> 
+#  
+#  # add together all the reads in each row:
+#  mutate(all_reads_total = rowSums(pick(contains(namestring)), na.rm = TRUE)) |> 
+#  
+#  # add together the negative row totals for COI:
+#  mutate(COI_neg_total = rowSums(pick((contains(negstring) | contains(posstring)) 
+#                                      & contains("COI")), na.rm = TRUE)) |> 
+#  
+#  # add together the negative row totals for Riaz:
+#  mutate(Riaz_neg_total = rowSums(pick((contains(negstring) | contains(posstring)) 
+#                                       & contains("Riaz")), na.rm = TRUE)) |> 
+#  
+#  # then multiply by the number of COI cols:
+#  mutate(COI_neg_total_bycols = COI_neg_total*COI_count) |> 
+#  
+#  # same with Riaz cols:
+#  mutate(Riaz_neg_total_bycols = Riaz_neg_total*Riaz_count) |> 
+#  
+#  # add together the sample row totals by marker, without the negatives involved:
+#  mutate(COI_total = rowSums(pick(contains("COI")
+#                                  & (!contains(negstring) | !contains(posstring))), 
+#                             na.rm = TRUE)) |> 
+#  
+#  mutate(Riaz_total = rowSums(pick(contains("Riaz") 
+#                                   & (!contains(negstring) | !contains(posstring))), 
+#                              na.rm = TRUE)) |> 
+#  
+#  select(COI_neg_total, 
+#         COI_neg_total_bycols, 
+#         COI_total, 
+#         Riaz_neg_total,
+#         Riaz_neg_total_bycols,
+#         Riaz_total,
+#         all_reads_total) -> total_reads_check
+#
+############################ end failure zone!
+## I believe the above failed due to naming totals columns with strings that
+## other parts of the code were looking for...
+##
+
+```
+
+It worked! Excellent.
+
+Our next cleaning function is rarefaction.
+
+------------------------------------------------------------------------
+
+### Function 2: Rarefaction [sadly incomplete]
+
+---
+
+For this function, I've used the vegan package as a base for building a reproducible workflow for my rarefaction purposes.
+
+Inputs will be:
+
+ - Dataframe to rarify
+ 
+ - Marker to rarify
+
+ - The name of the cutoff sample (the sample containing the amount of reads you wish to rarify to. All samples with a lower read count than this one will be deleted.)
+
+Function 2-A will show a summary of the samples and their corresponding reads from lowest count to highest count. Using this, the user will select the cutoff sample to input into Function 2-B, which actually does the rarification.
+
+###### Part 1. Function 2-A: Identify the sample with the lowest read counts
+
+```{r}
+
+# 1. Separate the data by marker (COI[marker1] / Riaz[marker2]) into separate 
+# dataframes. Will expand this to include more markers if needed!
+
+### first, need to pull the names of the samples to a separate variable... 
+### Nevermind, didn't need this!
+##
+##eDNA_subset_clean |> 
+##  select(contains(marker1)) |> 
+##  colnames() -> marker1_colnames
+
+  
+  # then separate
+  eDNA_subset_clean |> 
+    
+    # keep the first 9 columns as they are species ID data, as well as the marker 1 samples:
+    select(c(1:9, (contains(marker1)))) |> 
+    
+    # filter (keep) if the number of NA's in a row (that contains marker1 - aka COI) is 
+    # less than or equal to 10. There should not be more than 10 NAs in any
+    # rows other than those from organisms that are not present in this dataset.
+    # (e.g artifacts from COI+Riaz merge)
+    filter(rowSums(is.na(pick(contains(marker1)))) <= 10) -> subset_marker1
+    
+  
+  
+  # do the same thing with marker2
+  eDNA_subset_clean |> 
+    select(c(1:9, (contains(marker2)))) |> 
+    filter(rowSums(is.na(pick(contains(marker2)))) <= 10) -> subset_marker2
+  
+  
+  #  2. Create a totals row at the bottom of each dataframe:
+  
+  subset_marker1 |> 
+    
+    # janitor is the best by having a function for this:
+    adorn_totals(where = "row") -> t_subset_marker1
+  
+  # same thing with marker2:
+  subset_marker2 |> 
+    adorn_totals(where = "row") -> t_subset_marker2
+  
+  
+  # 3. Identify the sample with the fewest reads.
+  
+  # marker1 first:
+  t_subset_marker1 |> 
+    filter(zotu == "Total") |> 
+    pivot_longer(cols = c(starts_with(namestring)),
+                 names_to = "ps_sample_id",
+                 values_to = "read_count") |> 
+    select(ps_sample_id,
+           read_count) |> 
+    arrange(read_count) -> marker1_readcounts
+  
+  # check out the first ~20
+  head(marker1_readcounts, n = 20)
+  
+  # check out the summary statistics:
+  marker1_readcounts |> 
+    summarise(marker1_minimum = min(read_count, na.rm = TRUE),
+              marker1_mean = mean(read_count, na.rm = TRUE),
+              marker1_median = median(read_count, na.rm = TRUE),
+              marker1_max = max(read_count, na.rm = TRUE))
+  
+  
+  
+  
+  # then marker 2:
+  t_subset_marker2 |> 
+    filter(zotu == "Total") |> 
+    pivot_longer(cols = c(starts_with(namestring)),
+                 names_to = "ps_sample_id",
+                 values_to = "read_count") |> 
+    select(ps_sample_id,
+           read_count) |> 
+    arrange(read_count) -> marker2_readcounts
+  
+  # check out the first ~20
+  head(marker2_readcounts, n = 20)
+  
+  # check out the summary statistics:
+  marker2_readcounts |> 
+    summarise(marker2_minimum = min(read_count, na.rm = TRUE),
+              marker2_mean = mean(read_count, na.rm = TRUE),
+              marker2_median = median(read_count, na.rm = TRUE),
+              marker2_max = max(read_count, na.rm = TRUE))
+  
+
+## Alright I cannot get this function to work here, so I will come back another time.
+#eDNA_sample_reads(complete_eDNA_data, marker_1 = marker1, marker_2 = marker2)
+
+```
+  
+  
+I was unable to turn the above script into a proper function, I kept getting errors. Because of this, I moved on and didn't complete the second half of this function.
+
+
+###### Part 2. Function 2-B: [incomplete]
+
+will come back to this section later ---- 
+
+
+------------------------------------------------------------------------
+
+### Function 3: Map of Samplign Locations
+
+---
+
+Now, I will take the data and create a map of all sampling points.
+
+Function inputs will include: The cleaned eDNA dataframe from above sections, a metadata sheet (in .csv format in the Data folder), and details regarding taxa of interest.
+
+1.  First, must do some data cleaning.
+
+    - Import the .csv metadata sheet
+
+    - Change the column names in the data sheet/data frame cleaned above to match the "ps_sample_id" column in the metadata sheet, and then pivot_longer
+
+2.  Then function time!
+
+###### Part 1. More Data Cleaning
+
+```{r}
+
+# 1. Data cleaning!
+
+# Import the .csv metadata sheet:
+eDNA_metadata <- dir(path = eDNA_datapath, pattern = ".csv", full.names = TRUE) |> 
+  map_dfr(read_csv) 
+
+# 2. change the column names in the cleaned data frame to match the other sheet.
+# basically, the 00m = surface, which is why "s", and 05m - 10m = bottom, which
+#       is why "b". We changed labelling halfway through this dataset and
+#       every day I regret it :(
+renamed_cols_eDNA_clean <- eDNA_subset_clean |> 
+  
+  # pass it to a quick renaming function: found at (https://stackoverflow.com/questions/70144341/use-of-across-with-str-within-a-mutate)
+  # still not sure what the difference is between the "." and an "x" and ".x"??
+  # one day I shall learn!
+  rename_with(~ str_replace_all(., "00m", "s")) |> 
+  rename_with(~ str_replace_all(., "05m", "b")) |> 
+  rename_with(~ str_replace_all(., "10m", "b"))
+  
+# pivot longer:
+
+renamed_cols_eDNA_clean |> 
+  pivot_longer(cols = c(starts_with(namestring)),
+               names_to = "ps_sample_id_mix",
+               values_to = "read_count") -> long_eDNA_clean
+
+# long_eDNA_clean is huge!!!
+
+head(long_eDNA_clean)
+
+# now I need to remove the end of the sample IDs and put that data into other columns.
+# this is complicated...
+
+#long_eDNA_clean |> 
+#  extract(col = ps_sample_id_mix,
+#          into = c("ps_sample_id", "replicate", "marker"),
+#          
+#          # oh god regular expression
+#          regex = )
+#
+## turns out that extract() is superseded by separate_wider_regex(), so I'll do that instead:
+
+sep_long_eDNA_clean <- long_eDNA_clean |> 
+  
+  # specify the column to separate:
+  separate_wider_regex(cols = ps_sample_id_mix,
+                       
+                       # die a little inside because of regular expressions:
+                       patterns = c(ps_sample_id = ".+", "_", 
+                                    replicate = "[^_]+", "_",
+                                    marker = "[^_]+"))
+
+
+complete_eDNA_data <- full_join(sep_long_eDNA_clean, eDNA_metadata, by = "ps_sample_id")
+
+# ok I think there are three rows at the bottom that are broken, let me see:
+tail(complete_eDNA_data)
+
+# yep, alright, remove those NA rows:
+complete_eDNA_data <- complete_eDNA_data |> 
+  filter_out(is.na(zotu))
+
+# add a column with better sample IDs (oh no regex) :
+complete_eDNA_data |> 
+  mutate(mini_ps_sample_id = sub("^.*_([^_]+)_([^_]+)$", "\\1\\2", ps_sample_id)) -> complete_eDNA_data
+
+# save the massive .csv file!
+#write_csv(complete_eDNA_data, here("Outputs", "complete_eDNA_data.csv"))
+
+# great! onto the function!
+
+```
+
+------------------------------------------------------------------------
+
+###### Part 2. Map Function
+
+Below is the function that will create a map of the sampled coordinates of interest (Ottawa Islands) based on the following inputs:
+
+- Dataset (data)
+
+- Locations (locations)
+
+- Plot Title (plot_title)
+
+- Plot subtitle (plot_subtitle)
+
+```{r}
+#| fig-align: center
+#| label: fig-eDNA-map
+#| fig-cap: "eDNA Map for the Ottawa Islands, Canada."
+#| fig-width: 6
+#| fig-height: 8
+#| fig-dpi: 300
+
+map_eDNA <- function(data,
+                     locations = "none",
+                     plot_title = "Map of eDNA Sampling Sites",
+                     plot_subtitle = paste("Collected from", locations)) {
+
+  
+  # first, subset the data a little bit, as currently it is insanely large:
+  data |> 
+    filter(kingdom != "" | kingdom != "dropped") -> data
+  
+  # subset spatial data to not kill my computer:
+  data |> 
+    select(ps_sample_id, mini_ps_sample_id, lat, lon, location, sublocation) |> 
+    distinct() -> data_subset
+  
+   
+    ################ Filter by location:
+  
+  # location
+  if (length(locations) == 1 && locations == "none") {
+    data_subset <- data_subset
+  } else {
+    data_subset <- filter(data_subset, location %in% locations)
+  }  
+  
+  
+  # Set tigris options to cache data (can't remember if I need this or not)
+  options(tigris_use_cache = TRUE)
+  
+  # setting points by converting data frame to an sf object
+  # coords tells sf which columns hold long and lat
+  eDNA_points_as_sf <- st_as_sf(data_subset,
+                          coords = c("lon", "lat"),
+                          crs = 4326)
+  
+  # set bounding box:
+  bbox_chem <- st_bbox(eDNA_points_as_sf) + c(-0.2, -0.1, 0.2, 0.1)
+  
+  # download tiles for the box:
+  map_satellite <- get_tiles(
+    st_as_sfc(bbox_chem),
+    provider = "OpenStreetMap",
+    zoom = 10,
+    crop = TRUE,
+    cachedir = here("Data", "tiles_cache")
+  )
+  
+  
+  ggplot() +
+    geom_spatraster_rgb(data = map_satellite)+
+    coord_sf(crs = 4326) +                         # get tiles, set the coordinate system
+    theme_grey() +                                 # theme and aesthetics
+    geom_point(data = data_subset,
+               aes(x = lon, y = lat, color = sublocation),
+               size = 4,
+               alpha = 0.4) +
+    geom_point(data = data_subset,
+               aes(x = lon, y = lat, color = sublocation),
+               size = 2,
+               shape = 4,
+               color = "black") +
+    guides(fill = "none") +
+    scale_color_viridis_d(option = "magma") +         # colors!
+    labs(title = plot_title,
+         subtitle = plot_subtitle,
+         caption = "Data from the Pristine Seas Canada Expedition in 2022", 
+         x = "Longitude",               # labels
+         y = "Latitude",
+         color = "Sublocations")
+  
+}
+
+# use function!
+map_eDNA(data = complete_eDNA_data, locations = "Ottawa Islands") -> eDNA_map_plot
+  
+# print to quarto/console
+print(eDNA_map_plot)
+
+## and save!
+#ggsave(here("Outputs", "sitemap.png"))
+
+```
+
+
+
+------------------------------------------------------------------------
+
+### Function 4: Plotting Function
+
+For this section, I will be making a function that pivots long and plots the eDNA data cleaned from earlier. 
+
+In particular, I am interested in where certain marine mammals were detected in Canada.
+
+
+```{r}
+#| fig-align: center
+#| label: fig-eDNA-summary
+#| fig-cap: "eDNA Summary for the Ottawa Islands, Canada. Filtered by Riaz marker results and target mammal species native to Canada."
+#| fig-width: 11
+#| fig-height: 7
+#| fig-dpi: 300
+
+# create function
+plot_eDNA <- function(data,
+                      plotby_taxa = phylum, 
+                      stack_or_fill = "stack",
+                      markers = "none",
+                      locations = "none",
+                      sublocations = "none",
+                      subtitle_forplot = "Adjust using arguments as needed",
+                      domains = "none", 
+                      kingdoms = "none", 
+                      phyla = "none", 
+                      classes = "none",
+                      orders = "none", 
+                      families = "none", 
+                      genera = "none", 
+                      specieses = "none") {
+  
+  # set up labels for later based on argument inputs
+  if (stack_or_fill == "stack") {
+    y_axis <- "Number of Sequences"
+    title_text <- "eDNA Sequence Summary Plot"
+  } else if (stack_or_fill == "fill") {
+    y_axis <- "Relative Amount of Sequences"
+    title_text <- "eDNA Relative Sequence Summary Plot"
+  }
+  
+  
+  ############## Filter by marker:
+  
+  if (length(markers) == 1 && markers == "none") {
+    data <- data
+  } else {
+    data <- filter(data, marker %in% markers)
+  }  
+  
+  
+  ################ Filter by location:
+  
+  # location
+  if (length(locations) == 1 && locations == "none") {
+    data <- data
+  } else {
+    data <- filter(data, location %in% locations)
+  }  
+  
+  # sublocation
+  if (length(sublocations) == 1 && sublocations == "none") {
+    data <- data
+  } else {
+    data <- filter(data, sublocation %in% sublocations)
+  }  
+  
+  ################ Filter by identities:
+  
+# if domain is specified, filter the data by the domains specified
+  if (length(domains) == 1 && domains == "none") {
+    data <- data
+  } else {
+    data <- filter(data, domain %in% domains)
+  }
+  
+  # if kindom is specified, filter the data by the kingdoms specified
+  if (length(kingdoms) == 1 && kingdoms == "none") {
+    data <- data
+  } else {
+    data <- filter(data, kingdom %in% kingdoms)
+  }
+  
+  # if phylum is specified, filter the data by the phyla specified
+  if (length(phyla) == 1 && phyla == "none") {
+    data <- data
+  } else {
+    data <- filter(data, phylum %in% phyla)
+  }
+  
+  # if class is specified, filter the data by the classes specified
+  if (length(classes) == 1 && classes == "none") {
+    data <- data
+  } else {
+    data <- filter(data, class %in% classes)
+  }
+  
+  # if order is specified, filter the data by the orders specified
+  if (length(orders) == 1 && orders == "none") {
+    data <- data
+  } else {
+    data <- filter(data, order %in% orders)
+  }
+  
+  # if family is specified, filter the data by the families specified
+  if (length(families) == 1 && families == "none") {
+    data <- data
+  } else {
+    data <- filter(data, family %in% families)
+  }
+  
+  # if genus is specified, filter the data by the genera specified
+  if (length(genera) == 1 && genera == "none") {
+    data <- data
+  } else {
+    data <- filter(data, genus %in% genera)
+  }
+  
+  # if species is specified, filter the data by the species specified 
+  # sadly I had to make this argument "specieses" as I can't have it be "species";
+  if (length(specieses) == 1 && specieses == "none") {
+    data <- data
+  } else {
+    data <- filter(data, species %in% specieses)
+  }
+  
+  # call data
+  data |> 
+    ggplot(mapping = aes(x = mini_ps_sample_id,
+                         y = read_count,         # base plot, fill by specified taxa
+                         fill = {{plotby_taxa}})) +
+    geom_col(position = stack_or_fill) +
+    theme_clean() +                           #theming and aethetics
+    scale_fill_viridis_d(option = "viridis") +
+    theme(title = element_text(face = "bold",
+                               size = 25),
+          axis.title = element_text(size = 15),
+          axis.text.x = element_text(angle = 60, vjust = 1, hjust = 1)) +
+    labs(title = title_text,
+         subtitle = subtitle_forplot,
+         caption = "Note: Missing columns means no reads of the target species were found at that site.",
+         x = "Sample ID",               # labels, I don't know why this isn't working
+         y = y_axis,
+         fill = "Genera") -> eDNA_plot
+    
+  return(eDNA_plot)
+  
+}
+
+
+# and test with the data:
+
+plot_eDNA(complete_eDNA_data, 
+          plotby_taxa = genus, 
+          stack_or_fill = "fill", 
+          location = "Ottawa Islands", 
+          markers = "Riaz", 
+          subtitle_forplot = "eDNA from the Ottawa Islands in Canada - Native Mammals Detected",
+          classes = "Mammalia", 
+          genera = c("Balaenoptera", 
+                     "Delphinapterus", 
+                     "Erignathus", 
+                     "Odobenus",
+                     "Pusa", 
+                     "Rangifer")) -> sequence_summary_plot
+# print the output plot
+print(sequence_summary_plot)
+
+## and save!
+#ggsave(here("Outputs", "sequence_summary.png"), width = 9)
+
+```
+
+###### Site ID Locations:
+
+```{r}
+#| label: tbl-sites
+#| tbl-align: center
+#| tbl-cap: "Table 1. Overview of sample IDs and their corresponding location data."
+
+# make the data table a bit more wieldable
+complete_eDNA_data |> 
+    select(ps_sample_id, mini_ps_sample_id, lat, lon, location, sublocation) |> 
+    distinct() -> spatial_subset_clean
+
+# make a table
+spatial_subset_clean |> 
+  kbl(col.names = c("Long Sample ID", 
+                    "Sample ID", 
+                    "Latitude",
+                    "Longitude",
+                    "Location",
+                    "Sublocation")) |>
+  kable_styling(full_width = FALSE) |>     # make it not full width
+  kable_classic() |>             # theme
+  row_spec(0, bold = TRUE) |>   # For theming the header to be bold
+  scroll_box(height = "400px")  # vertical scroll bar
+
+```
+
+
+
+
+For the above figure, the common names of the genera are as follows:
+
+ - **Balaenoptera:** Baleen Whales
+ 
+ - **Delphinapterus:** Dolphins
+ 
+ - **Erignathus:** Bearded Seal
+ 
+ - **Odobenus:** Walrus
+ 
+ - **Pusa:** Earless Seals
+ 
+ - **Rangifer:** Reindeer
+
+
+---
+
+### Conclusion / Thoughts:
+
+Overall this script takes eDNA inputs: two .tsv data files, one .csv metadata file. It uses those to 
+
+Things I would like to do to improve this script:
+
+1. Print what was removed from the dataset during cleaning steps
+
+2. Finish the Rarefaction function
+
+3. Test with other datasets
+
+4. Add species data to the map somehow! [couldn't figure this out]
+
+
+
+
+
