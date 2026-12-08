@@ -1,0 +1,88 @@
+date,expedition,leg,ps_station_id,ps_sample_id,paired_station_id,location,sublocation,lat,lon,depth_m,neg,collection_time,n_replicates,water_quantity_liters,preservative,site_photos,mosaics,filter_time,filter_type,notes
+20220713,Canada,1,CAN_2022_edna_001,CAN_2022_edna_001_s,CAN_2022_uvs_03,Torngats,Nachvak Fjord,59.13102,-63.34765,>0.5,T,15:30,3,2,ATL buffer,F,F,17:30,Sterivex,1C  surface was 1L
+20220713,Canada,1,CAN_2022_edna_001,CAN_2022_edna_001_b,CAN_2022_uvs_03,Torngats,Nachvak Fjord,59.13102,-63.34765,13,T,16:30,1,1,ATL buffer,F,F,17:30,Sterivex,only bottom sample had 1L
+20220714,Canada,1,CAN_2022_edna_002,CAN_2022_edna_002_s,CAN_2022_uvs_04,Torngats,Nachvak Fjord,59.09444,-63.39218,>0.5,T,10:30,3,2,ATL buffer,F,F,13:00,Sterivex,
+20220714,Canada,1,CAN_2022_edna_002,CAN_2022_edna_002_b,CAN_2022_uvs_04,Torngats,Nachvak Fjord,59.09444,-63.39218,13,T,10:30,1,1,ATL buffer,F,F,13:00,Sterivex,sample bags spilled in cooler…only 1L of one remained
+20220714,Canada,1,CAN_2022_edna_003,CAN_2022_edna_003_s,CAN_2022_uvs_05,Torngats,Nachvak Fjord,59.11540,-63.40326,>0.5,T,17:30,3,2,ATL buffer,F,F,20:00,Sterivex,
+20220714,Canada,1,CAN_2022_edna_003,CAN_2022_edna_003_b,CAN_2022_uvs_05,Torngats,Nachvak Fjord,59.11540,-63.40326,10,T,17:30,3,2,ATL buffer,F,F,20:00,Sterivex,
+20220714,Canada,1,CAN_2022_edna_004,CAN_2022_edna_004_s,CAN_trawl_01,Torngats,Nachvak Fjord,59.06916,-63.43880,>0.5,F,16:33,3,2,ATL buffer,F,F,18:30,Sterivex,
+20220716,Canada,1,CAN_2022_edna_005,CAN_2022_edna_005_b,CAN_2022_uvs_07,Torngats,Nachvak Fjord,59.06824,-63.88668,7,T,14:30,2,2,ATL buffer,F,F,16:00,Sterivex,surface were not taken at site
+20220716,Canada,1,CAN_2022_edna_006,CAN_2022_edna_006_s,NA,Torngats,Nachvak Fjord,59.07669,-63.90033,>0.5,T,17:30,3,2,ATL buffer,F,F,19:00,Sterivex,
+20220717,Canada,1,CAN_2022_edna_007,CAN_2022_edna_007_s,CAN_meso_10,Torngats,Nachvak Fjord,59.06370,-63.80988,>0.5,T,11:45,3,2,ATL buffer,F,F,12:15,Sterivex,
+20220717,Canada,1,CAN_2022_edna_008,CAN_2022_edna_008_s,CAN_2022_uvs_08,Torngats,Nachvak Fjord,59.05313,-63.89593,>0.5,T,11:00,3,2,ATL buffer,F,F,13:30,Sterivex,
+20220717,Canada,1,CAN_2022_edna_008,CAN_2022_edna_008_b,CAN_2022_uvs_08,Torngats,Nachvak Fjord,59.05313,-63.89593,12,T,11:30,3,2,ATL buffer,F,F,12:30,Sterivex,
+20220717,Canada,1,CAN_2022_edna_009,CAN_2022_edna_009_s,CAN_2022_uvs_09,Torngats,Nachvak Fjord,59.07116,-63.96187,>0.5,T,16:45,3,2,ATL buffer,F,F,18:30,Sterivex,
+20220717,Canada,1,CAN_2022_edna_009,CAN_2022_edna_009_b,CAN_2022_uvs_09,Torngats,Nachvak Fjord,59.07116,-63.96187,7,T,16:15,3,2,ATL buffer,F,F,18:30,Sterivex,"fine sediment was stirred up from bottom during collection, bottom C was 1 L"
+20220718,Canada,1,CAN_2022_edna_010,CAN_2022_edna_010_s,CAN_2022_uvs_10,Torngats,Nachvak Fjord,59.01674,-63.90056,>0.5,T,9:45,3,2,ATL buffer,F,F,10:45,Sterivex,
+20220718,Canada,1,CAN_2022_edna_010,CAN_2022_edna_010_b,CAN_2022_uvs_10,Torngats,Nachvak Fjord,59.01674,-63.90056,9,T,9:45,3,2,ATL buffer,F,F,10:45,Sterivex,bottom C was 1L
+20220718,Canada,1,CAN_2022_edna_011,CAN_2022_edna_011_s,CAN_2022_uvs_11,Torngats,Nachvak Fjord,58.98150,-63.88913,>0.5,T,13:30,3,2,ATL buffer,F,F,15:00,Sterivex,
+20220718,Canada,1,CAN_2022_edna_011,CAN_2022_edna_011_b,CAN_2022_uvs_11,Torngats,Nachvak Fjord,58.98150,-63.88913,10,T,14:00,3,2,ATL buffer,F,F,15:00,Sterivex,
+20220719,Canada,1,CAN_2022_edna_012,CAN_2022_edna_012_s,CAN_2022_uvs_12,Torngats,Nachvak Fjord,59.04661,-63.75187,>0.5,T,10:00,3,2,ATL buffer,F,F,12:00,Sterivex,bottom C was 1L
+20220719,Canada,1,CAN_2022_edna_012,CAN_2022_edna_012_b,CAN_2022_uvs_12,Torngats,Nachvak Fjord,59.04661,-63.75187,10,T,10:30,2,2,ATL buffer,F,F,12:00,Sterivex,
+20220719,Canada,1,CAN_2022_edna_013,CAN_2022_edna_013_s,CAN_2022_uvs_13,Torngats,Nachvak Fjord,59.02526,-63.71250,>0.5,T,14:30,3,2,ATL buffer,F,F,17:30,Sterivex,
+20220726,Canada,2,CAN_2022_edna_014,CAN_2022_edna_014_s,CAN_2022_uvs_14,Churchill,Churchill,59.36361,-94.64713,>0.5,T,11:00,3,2,ATL buffer,F,F,13:30,Sterivex,
+20220726,Canada,2,CAN_2022_edna_014,CAN_2022_edna_014_b,CAN_2022_uvs_14,Churchill,Churchill,59.36361,-94.64713,7,T,11:30,1,2,ATL buffer,F,F,13:30,Sterivex,
+20220726,Canada,2,CAN_2022_edna_015,CAN_2022_edna_015_s,CAN_2022_uvs_15,Churchill,Churchill,59.34907,-94.65719,>0.5,T,4:30,3,2,ATL buffer,F,F,18:00,Sterivex,
+20220726,Canada,2,CAN_2022_edna_015,CAN_2022_edna_015_b,CAN_2022_uvs_15,Churchill,Churchill,59.34907,-94.65719,6,T,4:15,3,2,ATL buffer,F,F,18:00,Sterivex,
+20220727,Canada,2,CAN_2022_edna_016,CAN_2022_edna_016_s,CAN_2022_uvs_16,Churchill,Churchill,59.36794,-94.64557,>0.5,T,10:45,3,2,ATL buffer,F,F,13:00,Sterivex,bottom C was 1L
+20220727,Canada,2,CAN_2022_edna_016,CAN_2022_edna_016_b,CAN_2022_uvs_16,Churchill,Churchill,59.36794,-94.64557,10,T,11:30,3,2,ATL buffer,F,F,13:00,Sterivex,
+20220727,Canada,2,CAN_2022_edna_017,CAN_2022_edna_017_s,CAN_2022_uvs_17,Churchill,Churchill,59.36007,-94.64724,>0.5,T,17:00,3,2,ATL buffer,F,F,19:00,Sterivex,
+20220727,Canada,2,CAN_2022_edna_017,CAN_2022_edna_017_b,CAN_2022_uvs_17,Churchill,Churchill,59.36007,-94.64724,6,T,17:30,3,2,ATL buffer,F,F,19:00,Sterivex,
+20220728,Canada,2,CAN_2022_edna_018,CAN_2022_edna_018_s,CAN_2022_uvs_18,Churchill,Churchill,59.36781,-94.64601,>0.5,T,9:30,3,2,ATL buffer,F,F,12:00,Sterivex,30 meters shallower than Site 16
+20220728,Canada,2,CAN_2022_edna_018,CAN_2022_edna_018_b,CAN_2022_uvs_18,Churchill,Churchill,59.36781,-94.64601,6,T,10:00,3,2,ATL buffer,T,F,12:00,Sterivex,both bottom and surface C were 1 L; 30 meters shallower than Site 16
+20220805,Canada,2,CAN_2022_edna_019,CAN_2022_edna_019_s,NA,James Bay,Carey Island,52.01528,-79.18535,>0.5,T,15:30,3,1.5,ATL buffer,F,F,,Sterivex,filters had trouble filtering passed 1L
+20220805,Canada,2,CAN_2022_edna_019,CAN_2022_edna_019_b,NA,James Bay,Carey Island,52.01218,-79.18950,2.5,T,16:45,3,1,ATL buffer,F,F,,Sterivex,"bottom drops were about 200 meters apart and we used the pumps….ATL buffer was forgotten on the boat so that bottom samples were filtered and sat without buffer until we returned to the ship about 90 minutes later. Based on how long the filters were filtered the surface water, I'm thinking it wasn't more than 1L and most likely less than that."
+20220806,Canada,2,CAN_2022_edna_020,CAN_2022_edna_020_s,NA,James Bay,Damby/Charlton,51.94918,-79.33036,>0.5,T,8:59,3,1,ATL buffer,F,F,9:05,Sterivex,filtered on the boat but buffer not added until back at ship due to weather
+20220806,Canada,2,CAN_2022_edna_021,CAN_2022_edna_021_s,NA,James Bay,Damby,51.96926,-79.29198,>0.5,T,9:22,3,1,ATL buffer,F,F,10:00,Sterivex,filtered on the boat but buffer not added until back at ship due to weather
+20220806,Canada,2,CAN_2022_edna_022,CAN_2022_edna_022_s,NA,James Bay,Damby,51.96694,-79.23491,>0.5,T,9:48,3,1,ATL buffer,F,F,10:45,Sterivex,filtered on the boat but buffer not added until back at ship due to weather
+20220806,Canada,2,CAN_2022_edna_023,CAN_2022_edna_023_s,NA,James Bay,Carey Island,51.98339,-79.23067,>0.5,T,9:59,3,1,ATL buffer,F,F,11:45,Sterivex,
+20220806,Canada,2,CAN_2022_edna_024,CAN_2022_edna_024_s,NA,James Bay,Carey Island,51.98846,-79.19021,>0.5,T,10:30,3,1,ATL buffer,F,F,11:45,Sterivex,
+20220806,Canada,2,CAN_2022_edna_025,CAN_2022_edna_025_s,NA,James Bay,Carey Island,52.00829,-79.16440,>0.5,T,10:40,3,1,ATL buffer,F,F,13:00,Sterivex,
+20220806,Canada,2,CAN_2022_edna_026,CAN_2022_edna_026_s,NA,James Bay,Carey Island,52.01016,-79.22551,>0.5,T,11:11,3,1,ATL buffer,F,F,13:00,Sterivex,
+20220806,Canada,2,CAN_2022_edna_027,CAN_2022_edna_027_s,CAN_2022_uvs_023,James Bay,South Twin,53.11772,-79.79668,>0.5,F,12:30,3,1,ATL buffer,F,F,13:00,Sterivex,
+20220807,Canada,2,CAN_2022_edna_027,CAN_2022_edna_027_b,CAN_2022_uvs_023,James Bay,South Twin,53.11772,-79.79668,5,F,12:00,3,1,ATL buffer,F,F,13:00,Sterivex,
+20220807,Canada,2,CAN_2022_edna_028,CAN_2022_edna_028_s,NA,James Bay,South Twin,53.11562,-79.78369,>0.5,F,11:00,3,1,ATL buffer,F,F,13:00,Sterivex,
+20220807,Canada,2,CAN_2022_edna_029,CAN_2022_edna_029_s,NA,James Bay,South Twin,53.13765,-79.80560,>0.5,F,15:30,3,1,ATL buffer,F,F,17:00,Sterivex,
+20220807,Canada,2,CAN_2022_edna_030,CAN_2022_edna_030_s,CAN_2022_uvs_024,James Bay,South Twin,53.13634,-79.80767,>0.5,F,16:30,3,1,ATL buffer,F,F,17:00,Sterivex,
+20220807,Canada,2,CAN_2022_edna_030,CAN_2022_edna_030_b,CAN_2022_uvs_024,James Bay,South Twin,53.13634,-79.80767,4,F,16:30,3,1,ATL buffer,F,F,17:00,Sterivex,
+20220808,Canada,2,CAN_2022_edna_031,CAN_2022_edna_031_s,NA,James Bay,North Twin,53.37980,-79.92539,>0.5,T,10:00,3,1,ATL buffer,F,F,11:30,Sterivex,
+20220808,Canada,2,CAN_2022_edna_032,CAN_2022_edna_032_s,NA,James Bay,North Twin,53.39301,-79.96535,>0.5,T,10:20,3,1,ATL buffer,F,F,11:30,Sterivex,
+20220808,Canada,2,CAN_2022_edna_033,CAN_2022_edna_033_s,NA,James Bay,North Twin,53.39592,-79.99406,>0.5,T,10:30,3,1,ATL buffer,F,F,13:00,Sterivex,
+20220808,Canada,2,CAN_2022_edna_033,CAN_2022_edna_033_b,NA,James Bay,North Twin,53.39592,-79.99406,4,T,9:00,1,??,ATL buffer,F,F,13:30,Sterivex,Pump was on bottom for ~ 1.5 hours; sterivex sat in bag until the buffer was  added back on the ship at 11:15. 
+20220808,Canada,2,CAN_2022_edna_034,CAN_2022_edna_034_s,NA,James Bay,North Twin,53.39878,-80.02109,>0.5,T,10:45,3,1,ATL buffer,F,F,14:00,Sterivex,
+20220808,Canada,2,CAN_2022_edna_035,CAN_2022_edna_035_s,NA,James Bay,North Twin,53.38880,-80.05406,>0.5,T,11:00,3,1,ATL buffer,F,F,14:30,Sterivex,
+20220812,Canada,2,CAN_2022_edna_036,CAN_2022_edna_036_s,CAN_2022_uvs_025,Ottawa Islands,Nunarruq (Gilmour Island),59.775145,-80.121124,>0.5,T,11:00,3,2,ATL buffer,F,F,13:00,Sterivex,
+20220812,Canada,2,CAN_2022_edna_036,CAN_2022_edna_036_b,CAN_2022_uvs_025,Ottawa Islands,Nunarruq (Gilmour Island),59.775145,-80.121124,10,T,11:30,3,2,ATL buffer,F,F,13:00,Sterivex,
+20220812,Canada,2,CAN_2022_edna_037,CAN_2022_edna_037_s,CAN_2022_uvs_026,Ottawa Islands,Nunarruq (Gilmour Island),59.77665,-80.14835,>0.5,T,15:00,3,2,ATL buffer,F,F,17:00,Sterivex,
+20220812,Canada,2,CAN_2022_edna_037,CAN_2022_edna_037_b,CAN_2022_uvs_026,Ottawa Islands,Nunarruq (Gilmour Island),59.77665,-80.14835,10,T,15:30,3,2,ATL buffer,F,F,17:00,Sterivex,
+20220813,Canada,2,CAN_2022_edna_038,CAN_2022_edna_038_s,CAN_2022_uvs_027,Ottawa Islands,Nunarruq (Gilmour Island),59.794477,-80.003963,>0.5,T,9:00,3,2,ATL buffer,T,F,10:30,Sterivex,
+20220813,Canada,2,CAN_2022_edna_038,CAN_2022_edna_038_b,CAN_2022_uvs_027,Ottawa Islands,Nunarruq (Gilmour Island),59.794477,-80.003963,12,T,9:30,3,2,ATL buffer,T,F,10:30,Sterivex,
+20220813,Canada,2,CAN_2022_edna_039,CAN_2022_edna_039_s,CAN_2022_uvs_028,Ottawa Islands,Nunarruq (Gilmour Island),59.794563,-80.003902,>0.5,T,3:30,3,2,ATL buffer,F,F,16:30,Sterivex,
+20220813,Canada,2,CAN_2022_edna_039,CAN_2022_edna_039_b,CAN_2022_uvs_028,Ottawa Islands,Nunarruq (Gilmour Island),59.794563,-80.003902,10,T,4:00,3,2,ATL buffer,F,F,16:30,Sterivex,
+20220814,Canada,2,CAN_2022_edna_040,CAN_2022_edna_040_s,CAN_2022_uvs_029,Ottawa Islands,Arviliit (Perley Island),59.700506,-80.16412,>0.5,T,10:00,3,2,ATL buffer,F,F,11:30,Sterivex,
+20220814,Canada,2,CAN_2022_edna_040,CAN_2022_edna_040_b,CAN_2022_uvs_029,Ottawa Islands,Arviliit (Perley Island),59.700506,-80.16412,15,T,10:30,3,2,ATL buffer,F,F,11:30,Sterivex,
+20220814,Canada,2,CAN_2022_edna_041,CAN_2022_edna_041_s,CAN_2022_uvs_030,Ottawa Islands,Arviliit (Perley Island),59.790506,-80.010557,>0.5,T,15:30,3,2,ATL buffer,F,F,17:00,Sterivex,
+20220814,Canada,2,CAN_2022_edna_041,CAN_2022_edna_041_b,CAN_2022_uvs_030,Ottawa Islands,Arviliit (Perley Island),59.790506,-80.010557,15,T,15:30,3,2,ATL buffer,F,F,17:00,Sterivex,
+20220815,Canada,2,CAN_2022_edna_042,CAN_2022_edna_042_s,CAN_2022_uvs_031,Ottawa Islands,Akulliq Kittisiq (J. Gordon Island),59.654647,-80.543841,>0.5,T,9:30,3,2,ATL buffer,T,F,10:30,Sterivex,
+20220815,Canada,2,CAN_2022_edna_042,CAN_2022_edna_042_b,CAN_2022_uvs_031,Ottawa Islands,Akulliq Kittisiq (J. Gordon Island),59.654647,-80.543841,15,T,9:30,2,2,ATL buffer,T,F,10:30,Sterivex,
+20220815,Canada,2,CAN_2022_edna_043,CAN_2022_edna_043_s,CAN_2022_uvs_032,Ottawa Islands,Akulliq Kittisiq (J. Gordon Island),59.687417,-80.501325,>0.5,T,15:30,3,2,ATL buffer,T,F,16:30,Sterivex,
+20220815,Canada,2,CAN_2022_edna_043,CAN_2022_edna_043_b,CAN_2022_uvs_032,Ottawa Islands,Akulliq Kittisiq (J. Gordon Island),59.687417,-80.501325,12,T,15:30,3,2,ATL buffer,T,F,16:30,Sterivex,
+20220816,Canada,2,CAN_2022_edna_044,CAN_2022_edna_044_s,CAN_2022_uvs_033,Ottawa Islands,Pamialluq (Eddy Island),59.452685,-80.507556,>0.5,T,9:30,3,2,ATL buffer,T,F,11:00,Sterivex,
+20220816,Canada,2,CAN_2022_edna_044,CAN_2022_edna_044_b,CAN_2022_uvs_033,Ottawa Islands,Pamialluq (Eddy Island),59.452685,-80.507556,12,T,9:30,3,2,ATL buffer,T,F,11:00,Sterivex,
+20220816,Canada,2,CAN_2022_edna_045,CAN_2022_edna_045_s,CAN_2022_uvs_034,Ottawa Islands,Pamialluq (Eddy Island),59.468863,-80.488713,>0.5,T,15:30,3,2,ATL buffer,T,F,18:30,Sterivex,
+20220816,Canada,2,CAN_2022_edna_045,CAN_2022_edna_045_b,CAN_2022_uvs_034,Ottawa Islands,Pamialluq (Eddy Island),59.468863,-80.488713,12,T,15:30,3,2,ATL buffer,T,F,18:30,Sterivex,
+20220817,Canada,2,CAN_2022_edna_046,CAN_2022_edna_046_s,CAN_2022_uvs_035,Ottawa Islands,Pamialluq (Eddy Island),59.438334,-80.521984,>0.5,T,9:30,3,2,ATL buffer,F,F,18:30,Sterivex,
+20220817,Canada,2,CAN_2022_edna_046,CAN_2022_edna_046_b,CAN_2022_uvs_035,Ottawa Islands,Pamialluq (Eddy Island),59.438334,-80.521984,12,T,9:30,3,2,ATL buffer,F,F,18:30,Sterivex,
+20220817,Canada,2,CAN_2022_edna_047,CAN_2022_edna_047_s,CAN_2022_uvs_036,Ottawa Islands,Pamialluq (Eddy Island),59.436223,-80.510222,>0.5,T,16:00,3,2,ATL buffer,F,F,19:00,Sterivex,
+20220817,Canada,2,CAN_2022_edna_047,CAN_2022_edna_047_b,CAN_2022_uvs_036,Ottawa Islands,Pamialluq (Eddy Island),59.436223,-80.510222,12,T,16:00,3,2,ATL buffer,F,F,19:00,Sterivex,
+20220818,Canada,2,CAN_2022_edna_048,CAN_2022_edna_048_s,CAN_2022_uvs_037,Ottawa Islands,Illutalik (House Island),59.327542,-80.563892,>0.5,T,9:30,3,2,ATL buffer,F,F,11:00,Sterivex,
+20220818,Canada,2,CAN_2022_edna_048,CAN_2022_edna_048_b,CAN_2022_uvs_037,Ottawa Islands,Illutalik (House Island),59.327542,-80.563892,12,T,9:30,3,2,ATL buffer,F,F,11:00,Sterivex,
+20220818,Canada,2,CAN_2022_edna_049,CAN_2022_edna_049_s,CAN_2022_uvs_038,Ottawa Islands,Illutalik (House Island),59.313573,-80.565041,>0.5,T,16:00,3,2,ATL buffer,F,F,17:00,Sterivex,
+20220818,Canada,2,CAN_2022_edna_049,CAN_2022_edna_049_b,CAN_2022_uvs_038,Ottawa Islands,Illutalik (House Island),59.313573,-80.565041,10,T,16:00,3,2,ATL buffer,F,F,17:00,Sterivex,
+20220819,Canada,2,CAN_2022_edna_050,CAN_2022_edna_050_s,CAN_2022_uvs_039,Ottawa Islands,Nanuttuut,59.084851,-80.543809,>0.5,T,9:30,3,2,ATL buffer,F,F,11:00,Sterivex,
+20220819,Canada,2,CAN_2022_edna_050,CAN_2022_edna_050_b,CAN_2022_uvs_039,Ottawa Islands,Nanuttuut,59.084851,-80.543809,10,T,9:30,3,2,ATL buffer,F,F,11:00,Sterivex,
+20220819,Canada,2,CAN_2022_edna_051,CAN_2022_edna_051_s,CAN_2022_uvs_040,Ottawa Islands,Nanuttuut Akulinga (Water Island),59.076688,-80.575492,>0.5,T,14:30,3,2,ATL buffer,F,F,16:30,Sterivex,
+20220819,Canada,2,CAN_2022_edna_051,CAN_2022_edna_051_b,CAN_2022_uvs_040,Ottawa Islands,Nanuttuut Akulinga (Water Island),59.076688,-80.575492,10,T,14:30,3,2,ATL buffer,F,F,16:30,Sterivex,
+,,,,,,,,,,,,Total,241,,,,,,,
+,,,,,,,,,,,,,plus around 20 controls,,,,,,,
+,,,,,,,,,,,,,261,,,,,,,
